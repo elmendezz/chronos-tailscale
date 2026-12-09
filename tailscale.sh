@@ -1,0 +1,1 @@
+sudo su -c 'mkdir -p /usr/local/tailscale && cd /usr/local/tailscale && curl -fsSL https://pkgs.tailscale.com/stable/tailscale_latest_amd64.tgz | tar -xz --strip-components=1 && ./tailscaled --state=/usr/local/tailscale/tailscaled.state --socket=/run/tailscale/tailscaled.sock >/tmp/tailscaled.log 2>&1 & sleep 2 && ./tailscale --socket=/run/tailscale/tailscaled.sock up'
