@@ -1,8 +1,9 @@
 #!/bin/bash
-# Version: 2
+# Version: 3
 # Changelog:
 # - v1: Comando original en una sola línea dentro de sudo su -c.
 # - v2: Creación explícita de /run/tailscale y /usr/local/tailscale, descarga segura de tarball, detección exacta de binarios extraídos, ejecución desacoplada de tailscaled con nohup y espera activa del socket antes de ejecutar tailscale up.
+# - v3: Se agrega --tun=userspace-networking para compatibilidad con kernels antiguos de ChromeOS (ej. 3.8.11) donde CreateTUN falla con "file descriptor in bad state".
 
 set -e
 
@@ -25,11 +26,13 @@ rm -f "$TMP_TGZ"
 
 chmod +x "$INSTALL_DIR/tailscale" "$INSTALL_DIR/tailscaled"
 
-echo "[3/4] Iniciando tailscaled..."
+echo "[3/4] Iniciando tailscaled (userspace-networking)..."
 pkill -f "$INSTALL_DIR/tailscaled" 2>/dev/null || true
 rm -f "$RUN_DIR/tailscaled.sock"
 
 nohup "$INSTALL_DIR/tailscaled" \
+  --tun=userspace-networking \
+  --socks5-server=localhost:1055 \
   --state="$INSTALL_DIR/tailscaled.state" \
   --socket="$RUN_DIR/tailscaled.sock" \
   >/tmp/tailscaled.log 2>&1 </dev/null &
